@@ -1,12 +1,135 @@
-<html>
-  <head>
-    <title>U2FmZXR5IGlzIG5vdCBncmFudGVkLCBpdCBpcyBlYXJuZWQu</title>
-    <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.2/jquery.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="index.css">
-  </head>
-  <body>
-    <script type="text/javascript" src="index.js"></script>
-    <div id="console" />
-    <script type="text/javascript", src="index2.js"></script>
-  </body>
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CODEC // pawel.maryszczuk.pl</title>
+  <meta name="description" content="CODEC — terminal łączności Pawła Maryszczuka. Zainicjuj uplink, wygeneruj klucz i połącz się z eterem. Rozmowy, archiwum artykułów i Psycho Mantis.">
+  <link rel="canonical" href="https://pawel.maryszczuk.pl/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:title" content="CODEC // pawel.maryszczuk.pl">
+  <meta property="og:description" content="Tactical link terminal. Uruchom uplink, wybierz częstotliwość i przeczytaj archiwum.">
+  <meta property="og:url" content="https://pawel.maryszczuk.pl/">
+  <meta name="theme-color" content="#020604">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23020604'/%3E%3Crect x='6' y='6' width='52' height='52' fill='none' stroke='%234ff08a' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='34' font-weight='700' text-anchor='middle' fill='%234ff08a'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/boot.css">
+  <link rel="stylesheet" href="css/codec.css">
+  <link rel="stylesheet" href="css/mantis.css">
+</head>
+<body>
+  <div id="app" class="app" data-phase="gate">
+    <div class="crt-overlay" aria-hidden="true"></div>
+    <div class="screen-frame">
+      <header class="hud">
+        <div class="hud__left">
+          <span class="hud__brand">CODEC</span>
+          <span class="hud__sep" aria-hidden="true">//</span>
+          <span class="hud__freq" id="hud-freq">140.85</span>
+        </div>
+        <div class="hud__center" aria-hidden="true">TACTICAL LINK TERMINAL</div>
+        <div class="hud__right">
+          <button class="hud__btn" id="audio-toggle" type="button" aria-pressed="true">AUDIO ON</button>
+        </div>
+      </header>
+
+      <main id="main" class="main">
+        <section id="gate-screen" class="gate" aria-labelledby="gate-title">
+          <div class="gate__panel">
+            <p class="gate__meta">TACTICAL LINK TERMINAL // NODE 140.85</p>
+            <h1 class="gate__title" id="gate-title">CODEC</h1>
+            <p class="gate__sub">Zainicjuj uplink. Wygeneruj klucz. Odbierz sygnał.</p>
+            <div class="gate__rule" aria-hidden="true"><span></span><i></i><span></span></div>
+            <button class="gate__start" id="initiate-btn" type="button">
+              <span class="gate__start-key" aria-hidden="true">[ ENTER ]</span>
+              <span>INICJUJ POŁĄCZENIE</span>
+            </button>
+            <p class="gate__hint">Kliknij lub naciśnij ENTER. Gest użytkownika odblokowuje audio.</p>
+            <button class="gate__archive" id="gate-archive" type="button">
+              <span class="gate__archive-key" aria-hidden="true">[ A ]</span>
+              <span>ARCHIWUM ARTYKUŁÓW</span>
+            </button>
+            <p class="gate__disclaimer">Nieoficjalny fanowski hołd. Metal Gear Solid © Konami. Bez zewnętrznych skryptów i trackerów.</p>
+          </div>
+        </section>
+
+        <section id="boot-screen" class="boot hidden" aria-label="Terminal startowy">
+          <div class="boot__top">
+            <span class="boot__tty">TTY1 // 80x25 // 9600 8N1</span>
+            <button class="boot__skip" id="boot-skip" type="button">POMIŃ INTRO [ESC]</button>
+          </div>
+          <div class="boot__log" id="boot-log" role="log" aria-live="off"></div>
+          <p class="boot__status" id="boot-status" aria-live="polite"></p>
+        </section>
+
+        <section id="codec-screen" class="codec hidden" aria-label="Terminal CODEC">
+          <div class="codec__upper">
+            <div class="portrait-col portrait-col--contact" id="col-contact">
+              <div class="portrait-frame" id="frame-contact">
+                <div class="portrait-empty" id="contact-empty" aria-hidden="true">[ NO SIGNAL ]</div>
+                <img class="portrait-img" id="portrait-contact" alt="" decoding="async" hidden>
+                <span class="scanlines" aria-hidden="true"></span>
+                <span class="scan-sweep" aria-hidden="true"></span>
+              </div>
+              <div class="portrait-caption" id="caption-contact">NO SIGNAL</div>
+            </div>
+
+            <div class="codec__center">
+              <div class="ptt-label" aria-hidden="true">PTT</div>
+              <div class="level-meter" id="level-meter" aria-hidden="true"></div>
+              <div class="freq-display" id="freq-display" role="img" aria-label="Częstotliwość 140.85"></div>
+              <div class="freq-meta" id="link-state">STANDBY</div>
+            </div>
+
+            <div class="portrait-col portrait-col--snake" id="col-snake">
+              <div class="portrait-frame" id="frame-snake">
+                <img class="portrait-img" id="portrait-snake" src="assets/portraits/snake.svg" alt="Snake" decoding="async">
+                <span class="scanlines" aria-hidden="true"></span>
+                <span class="scan-sweep" aria-hidden="true"></span>
+              </div>
+              <div class="portrait-caption" id="caption-snake">SNAKE</div>
+            </div>
+          </div>
+
+          <div class="codec__lower">
+            <div class="dialogue-box" id="dialogue-box" tabindex="0">
+              <div class="channel-menu" id="channel-menu" hidden>
+                <div class="channel-menu__head">
+                  <span>CHANNEL SELECT</span>
+                  <span class="channel-menu__sub">WYBIERZ CZĘSTOTLIWOŚĆ</span>
+                </div>
+                <ul class="channel-list" id="channel-list" role="listbox" aria-label="Kanały CODEC"></ul>
+                <button class="archive-entry" id="archive-btn" type="button">
+                  <span class="archive-entry__tag" aria-hidden="true">[ ART ]</span>
+                  <span class="archive-entry__title">ARCHIWUM ARTYKUŁÓW</span>
+                  <span class="archive-entry__meta">ARTYKUŁY // MEDIUM</span>
+                </button>
+                <p class="channel-note" id="channel-note"></p>
+              </div>
+
+              <div class="call-panel" id="call-panel" hidden>
+                <div class="speaker-tag" id="speaker-tag"></div>
+                <p class="line-text" id="line-text"></p>
+                <div class="advance-row" id="advance-row" hidden>
+                  <button class="btn-advance" id="advance-btn" type="button">DALEJ ▸</button>
+                </div>
+                <div class="choices" id="choices" hidden></div>
+              </div>
+
+              <div class="hijack-panel" id="hijack-panel" hidden></div>
+              <div class="archive-panel" id="archive-panel" hidden></div>
+            </div>
+            <div class="codec-hints" id="codec-hints" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+        <noscript><p class="noscript">Ten terminal potrzebuje JavaScriptu do animacji i połączenia CODEC.</p></noscript>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
 </html>
